@@ -2,7 +2,18 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/authContext';
 import { doSignOut } from '../firebase/auth';
-import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, useMediaQuery, useTheme } from '@mui/material';
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Menu,
+  MenuItem,
+  IconButton,
+  useMediaQuery,
+  useTheme,
+  Box
+} from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 
 const Header = () => {
@@ -15,91 +26,122 @@ const Header = () => {
   const handleMenuClick = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
-  const buttonStyles = {
-    fontSize: '1.1rem',
+  const accentButton = {
+    backgroundColor: '#DE9151',
+    color: '#2E2E3A',
     fontWeight: 'bold',
-    padding: '6px 12px',
-    margin: '0 5px',
-    backgroundColor: '#1976D2',
-    color: 'black',
-    borderRadius: '8px',
+    borderRadius: '10px',
+    padding: '6px 16px',
+    textTransform: 'none',
     '&:hover': {
-      backgroundColor: '#1565C0',
+      backgroundColor: '#BC5D2E',
+      color: 'white',
     },
   };
-//rgb(78, 82, 86)
+
+  const navButton = {
+    color: '#BBB8B2',
+    fontSize: '1rem',
+    textTransform: 'none',
+    '&:hover': {
+      color: '#DE9151',
+    },
+  };
+
   return (
-    <AppBar position="fixed" sx={{ backgroundColor: '#585e7b' }}>
-      <Toolbar>
-        <div style={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-          <img src="missedShot.gif" alt="Logo" style={{ width: 40, height: 40, marginRight: 10 }} />
+    <AppBar
+      position="fixed"
+      elevation={4}
+      sx={{
+        backgroundColor: 'rgba(46,46,58,0.92)',
+        backdropFilter: 'blur(8px)',
+        borderBottom: '1px solid rgba(255,255,255,0.08)',
+      }}
+    >
+      <Toolbar sx={{ display: 'flex', alignItems: 'center' }}>
+        
+        {/* Left Section */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+          <img
+            src="missedShot.gif"
+            alt="Logo"
+            style={{ width: 42, height: 42, marginRight: 12 }}
+          />
+
           <Typography
             variant="h6"
-            noWrap
-            sx={{ fontSize: '1.4rem', fontWeight: 'bold', color: 'white' }} // Adjusted text size for title
+            sx={{
+              fontWeight: '700',
+              fontSize: '1.45rem',
+              letterSpacing: '0.5px',
+              color: '#BBB8B2',
+            }}
           >
             <Link
               to={userLoggedIn ? '/home' : '/'}
-              style={{
-                textDecoration: 'none',
-                color: 'inherit',
-              }}
+              style={{ textDecoration: 'none', color: 'inherit' }}
             >
               {userLoggedIn ? 'Home' : 'Free Throw Tracker'}
             </Link>
           </Typography>
-        </div>
+        </Box>
 
-        {isMobile ? (
+        {/* Desktop Navigation */}
+        {!isMobile && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {userLoggedIn ? (
+              <>
+                <Button component={Link} to="/addFTSession" sx={navButton}>Add</Button>
+                <Button component={Link} to="/FTLog" sx={navButton}>Log</Button>
+                <Button component={Link} to="/leaderboard" sx={navButton}>Leaderboard</Button>
+                <Button component={Link} to="/FTSummary" sx={navButton}>Statistics</Button>
+
+                <Button
+                  sx={accentButton}
+                  onClick={() => {
+                    doSignOut().then(() => navigate('/login'));
+                  }}
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button component={Link} to="/login" sx={accentButton}>Log In</Button>
+                <Button component={Link} to="/register" sx={accentButton}>Register</Button>
+              </>
+            )}
+          </Box>
+        )}
+
+        {/* Mobile Menu */}
+        {isMobile && (
           <>
-            <IconButton
-              edge="end"
-              color="inherit"
-              onClick={handleMenuClick}
-              aria-label="menu"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-            >
-              <MenuIcon />
+            <IconButton color="inherit" onClick={handleMenuClick}>
+              <MenuIcon sx={{ color: '#DE9151' }} />
             </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorEl}
-              open={Boolean(anchorEl)}
-              onClose={handleMenuClose}
-              MenuListProps={{
-                'aria-labelledby': 'menu-button',
-              }}
-            >
+
+            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
               {userLoggedIn ? (
                 <>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/addFTSession" style={{ textDecoration: 'none', color: 'inherit', fontSize: '1rem' }}>
-                      Add
-                    </Link>
+                    <Link to="/addFTSession" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Add</Link>
                   </MenuItem>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/FTLog" style={{ textDecoration: 'none', color: 'inherit', fontSize: '1rem' }}>
-                      Log
-                    </Link>
+                    <Link to="/FTLog" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Log</Link>
                   </MenuItem>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/leaderboard" style={{ textDecoration: 'none', color: 'inherit', fontSize: '1rem' }}>
-                      Leaderboard
-                    </Link>
+                    <Link to="/leaderboard" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Leaderboard</Link>
                   </MenuItem>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/FTSummary" style={{ textDecoration: 'none', color: 'inherit', fontSize: '1rem' }}>
-                      Statistics
-                    </Link>
+                    <Link to="/FTSummary" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Statistics</Link>
                   </MenuItem>
+
                   <MenuItem
                     onClick={() => {
-                      doSignOut().then(() => {
-                        navigate('/login');
-                      });
+                      doSignOut().then(() => navigate('/login'));
                     }}
-                    style={{ ...buttonStyles }}
+                    sx={{ color: '#F34213', fontWeight: 'bold' }}
                   >
                     Logout
                   </MenuItem>
@@ -107,57 +149,15 @@ const Header = () => {
               ) : (
                 <>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/login" style={{ textDecoration: 'none', ...buttonStyles }}>
-                      Log In
-                    </Link>
+                    <Link to="/login" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Log In</Link>
                   </MenuItem>
                   <MenuItem onClick={handleMenuClose}>
-                    <Link to="/register" style={{ textDecoration: 'none', ...buttonStyles }}>
-                      Register
-                    </Link>
+                    <Link to="/register" style={{ textDecoration: 'none', color: '#2E2E3A' }}>Register</Link>
                   </MenuItem>
                 </>
               )}
             </Menu>
           </>
-        ) : (
-          <div style={{ display: 'flex' }}>
-            {userLoggedIn ? (
-              <>
-                <Button color="inherit" component={Link} to="/addFTSession" sx={{ fontSize: '1rem' }}>
-                  Add
-                </Button>
-                <Button color="inherit" component={Link} to="/FTLog" sx={{ fontSize: '1rem' }}>
-                  Log
-                </Button>
-                <Button color="inherit" component={Link} to="/leaderboard" sx={{ fontSize: '1rem' }}>
-                  Leaderboard
-                </Button>
-                <Button color="inherit" component={Link} to="/FTSummary" sx={{ fontSize: '1rem' }}>
-                  Statistics
-                </Button>
-                <Button
-                  onClick={() => {
-                    doSignOut().then(() => {
-                      navigate('/login');
-                    });
-                  }}
-                  sx={buttonStyles}
-                >
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button component={Link} to="/login" sx={buttonStyles}>
-                  Log In
-                </Button>
-                <Button component={Link} to="/register" sx={buttonStyles}>
-                  Register
-                </Button>
-              </>
-            )}
-          </div>
         )}
       </Toolbar>
     </AppBar>

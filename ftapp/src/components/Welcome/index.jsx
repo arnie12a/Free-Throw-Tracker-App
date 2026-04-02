@@ -171,209 +171,285 @@ export default function Welcome() {
   
   
 
-  return (
-    <div className="container mx-auto p-4 sm:p-6 bg-gray-100 pt-16">
-        <h1 className="text-xl sm:text-3xl font-bold mb-2 text-center">
-            Compare Your Shooting With The NBA Greats
+    return (
+      <div
+        className="min-h-screen p-4 sm:p-6 pt-20"
+        style={{ backgroundColor: "#2E2E3A" }}
+      >
+        {/* Title */}
+        <h1
+          className="text-xl sm:text-3xl font-bold mb-2 text-center"
+          style={{ color: "#DE9151" }}
+        >
+          Compare Your Shooting With The NBA Greats
         </h1>
-
-        <p className="text-center text-gray-600 text-sm sm:text-base mb-6">
-            Tap on any NBA player to explore their trends and career stats.
+    
+        <p
+          className="text-center text-sm sm:text-base mb-6"
+          style={{ color: "#BBB8B2" }}
+        >
+          Tap on any NBA player to explore their trends and career stats.
         </p>
-
-
-      <input
-        type="text"
-        placeholder="Search players..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className="p-4 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 mt-6 mb-6"
-      />
-
-      <TableContainer component={Paper} sx={{ overflowX: 'auto' }}>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell><strong>Player</strong></TableCell>
-              <TableCell align="right"><strong>FT</strong></TableCell>
-              <TableCell align="right"><strong>FTA</strong></TableCell>
-              <TableCell align="right"><strong>Percentage</strong></TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {currentPlayers.map((player) => (
-              <TableRow
-                key={player.Id}
-                hover
-                style={{ cursor: 'pointer' }}
-                onClick={() => handleOpenModal(player)}
-              >
-                <TableCell>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Avatar
-                      src={getImageUrl(player.Id)}
-                      alt={player.Player}
-                      sx={{ width: 40, height: 40 }}
-                    />
-                    {player.Player}
-                  </div>
-                </TableCell>
-                <TableCell align="right">{player.FT}</TableCell>
-                <TableCell align="right">{player.FTA}</TableCell>
-                <TableCell align="right">{(player.Percentage * 100).toFixed(2)}%</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      <div className="flex justify-center mt-8">
-        <Pagination
-          count={totalPages}
-          page={currentPage}
-          onChange={(event, page) => setCurrentPage(page)}
-          color="primary"
-          size="large"
+    
+        {/* Search Bar */}
+        <input
+          type="text"
+          placeholder="Search players..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="p-4 rounded-lg w-full mt-6 mb-6 transition duration-300"
+          style={{
+            backgroundColor: "#1f1f27",
+            border: "1px solid #555",
+            color: "#BBB8B2",
+          }}
         />
-      </div>
-
-      {/* Modal with season stats */}
-      <Dialog open={showModal} onClose={handleCloseModal} fullWidth maxWidth="md">
-        {selectedPlayer && (
+    
+        {/* Table */}
+        <TableContainer
+          component={Paper}
+          sx={{
+            overflowX: "auto",
+            backgroundColor: "rgba(46,46,58,0.9)",
+            backdropFilter: "blur(8px)",
+            borderRadius: 3,
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
+          <Table size="small">
+            <TableHead>
+              <TableRow sx={{ backgroundColor: "#1f1f27" }}>
+                {["Player", "FT", "FTA", "Percentage"].map((header) => (
+                  <TableCell
+                    key={header}
+                    sx={{
+                      color: "#DE9151",
+                      fontWeight: "bold",
+                      fontSize: "1rem",
+                    }}
+                  >
+                    {header}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+    
+            <TableBody>
+              {currentPlayers.map((player) => (
+                <TableRow
+                  key={player.Id}
+                  hover
+                  onClick={() => handleOpenModal(player)}
+                  sx={{
+                    cursor: "pointer",
+                    backgroundColor: "#2E2E3A",
+                    "&:hover": { backgroundColor: "#3a3a48" },
+                  }}
+                >
+                  <TableCell sx={{ color: "#BBB8B2" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <Avatar
+                        src={getImageUrl(player.Id)}
+                        alt={player.Player}
+                        sx={{ width: 40, height: 40 }}
+                      />
+                      {player.Player}
+                    </div>
+                  </TableCell>
+    
+                  <TableCell align="right" sx={{ color: "#BBB8B2" }}>
+                    {player.FT}
+                  </TableCell>
+                  <TableCell align="right" sx={{ color: "#BBB8B2" }}>
+                    {player.FTA}
+                  </TableCell>
+                  <TableCell align="right" sx={{ color: "#BBB8B2" }}>
+                    {(player.Percentage * 100).toFixed(2)}%
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+    
+        {/* Pagination */}
+        <div className="flex justify-center mt-8">
+          <Pagination
+            count={totalPages}
+            page={currentPage}
+            onChange={(event, page) => setCurrentPage(page)}
+            size="large"
+            sx={{
+              "& .MuiPaginationItem-root": { color: "#BBB8B2" },
+              "& .Mui-selected": {
+                backgroundColor: "#DE9151 !important",
+                color: "#2E2E3A",
+              },
+            }}
+          />
+        </div>
+    
+        {/* Modal */}
+        <Dialog
+          open={showModal}
+          onClose={handleCloseModal}
+          fullWidth
+          maxWidth="md"
+          PaperProps={{
+            sx: {
+              backgroundColor: "#2E2E3A",
+              color: "#BBB8B2",
+              borderRadius: 3,
+              p: 2,
+            },
+          }}
+        >
+          {selectedPlayer && (
             <>
-            <DialogTitle>{selectedPlayer.Player}</DialogTitle>
-
-            <DialogContent>
-
-            <div className="flex gap-6 items-start mb-6">
-  
-              {/* Player Photo */}
-              <img
-                src={getImageUrl(selectedPlayer.Id)}
-                alt={selectedPlayer.Player}
-                style={{ borderRadius: "8px", width: "150px" }}
-              />
-
-              {/* Aggregated Stats Box */}
-              {aggregated && (
-                <div className="bg-gray-100 p-4 rounded-lg shadow w-full max-w-sm">
-                  <h3 className="font-semibold text-lg mb-3">
-                    {seasonType === "regular" ? "Regular Season Averages" : "Postseason Averages"}
-                  </h3>
-
-                  <div className="grid grid-cols-2 gap-3">
-
-                    {/* Column 1: Per Game Stats */}
-                    <div className="flex flex-col gap-2">
-                      <p><strong>PPG:</strong> {aggregated.ppg}</p>
-                      <p><strong>APG:</strong> {aggregated.apg}</p>
-                      <p><strong>RPG:</strong> {aggregated.rpg}</p>
+              <DialogTitle sx={{ color: "#DE9151" }}>
+                {selectedPlayer.Player}
+              </DialogTitle>
+    
+              <DialogContent>
+                <div className="flex gap-6 items-start mb-6">
+                  {/* Player Photo */}
+                  <img
+                    src={getImageUrl(selectedPlayer.Id)}
+                    alt={selectedPlayer.Player}
+                    style={{ borderRadius: "8px", width: "150px" }}
+                  />
+    
+                  {/* Aggregated Stats */}
+                  {aggregated && (
+                    <div
+                      className="p-4 rounded-lg shadow w-full max-w-sm"
+                      style={{ backgroundColor: "#1f1f27" }}
+                    >
+                      <h3
+                        className="font-semibold text-lg mb-3"
+                        style={{ color: "#DE9151" }}
+                      >
+                        {seasonType === "regular"
+                          ? "Regular Season Averages"
+                          : "Postseason Averages"}
+                      </h3>
+    
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-2">
+                          <p><strong>PPG:</strong> {aggregated.ppg}</p>
+                          <p><strong>APG:</strong> {aggregated.apg}</p>
+                          <p><strong>RPG:</strong> {aggregated.rpg}</p>
+                        </div>
+    
+                        <div className="flex flex-col gap-2">
+                          <p><strong>FG%:</strong> {aggregated.fgPct}</p>
+                          <p><strong>3P%:</strong> {aggregated.threePct}</p>
+                          <p><strong>FT%:</strong> {aggregated.ftPct}</p>
+                        </div>
+                      </div>
                     </div>
-
-                    {/* Column 2: Percentages */}
-                    <div className="flex flex-col gap-2">
-                      <p><strong>FG%:</strong> {aggregated.fgPct}</p>
-                      <p><strong>3P%:</strong> {aggregated.threePct}</p>
-                      <p><strong>FT%:</strong> {aggregated.ftPct}</p>
-                    </div>
-
-                  </div>
+                  )}
                 </div>
-              )}
-
-
-            </div>
-
-
-
-                {/* ---- NEW: Toggle Buttons ---- */}
+    
+                {/* Season Toggle */}
                 <div className="flex gap-4 mb-4">
-                <Button
+                  <Button
                     variant={seasonType === "regular" ? "contained" : "outlined"}
                     onClick={() => setSeasonType("regular")}
-                >
+                    sx={{
+                      backgroundColor:
+                        seasonType === "regular" ? "#DE9151" : "transparent",
+                      color: seasonType === "regular" ? "#2E2E3A" : "#BBB8B2",
+                      borderColor: "#DE9151",
+                      "&:hover": {
+                        backgroundColor: "#BC5D2E",
+                        color: "white",
+                      },
+                    }}
+                  >
                     Regular Season
-                </Button>
-
-                <Button
+                  </Button>
+    
+                  <Button
                     variant={seasonType === "post" ? "contained" : "outlined"}
                     onClick={() => setSeasonType("post")}
-                >
+                    sx={{
+                      backgroundColor:
+                        seasonType === "post" ? "#DE9151" : "transparent",
+                      color: seasonType === "post" ? "#2E2E3A" : "#BBB8B2",
+                      borderColor: "#DE9151",
+                      "&:hover": {
+                        backgroundColor: "#BC5D2E",
+                        color: "white",
+                      },
+                    }}
+                  >
                     Postseason
-                </Button>
+                  </Button>
                 </div>
-
-                {/* ---- Metric Toggle ---- */}
+    
+                {/* Metric Toggle */}
                 <div className="flex gap-3 mb-6 overflow-x-auto">
-                {["PTS", "AST", "REB", "FG%", "3P%", "FT%"].map((m) => (
+                  {["PTS", "AST", "REB", "FG%", "3P%", "FT%"].map((m) => (
                     <Button
-                    key={m}
-                    variant={metric === m ? "contained" : "outlined"}
-                    onClick={() => setMetric(m)}
+                      key={m}
+                      variant={metric === m ? "contained" : "outlined"}
+                      onClick={() => setMetric(m)}
+                      sx={{
+                        backgroundColor: metric === m ? "#DE9151" : "transparent",
+                        color: metric === m ? "#2E2E3A" : "#BBB8B2",
+                        borderColor: "#DE9151",
+                        "&:hover": {
+                          backgroundColor: "#BC5D2E",
+                          color: "white",
+                        },
+                      }}
                     >
-                    {m}
+                      {m}
                     </Button>
-                ))}
+                  ))}
                 </div>
-
-                {/* ---- Line Chart ---- */}
+    
+                {/* Chart */}
                 <Line
-                data={{
-                    labels: chartSeasons, // array of season labels from computed data
+                  data={{
+                    labels: chartSeasons,
                     datasets: [
-                    {
+                      {
                         label: `${selectedPlayer.Player} ${metric}`,
-                        data: chartValues, // computed metric values
+                        data: chartValues,
                         borderWidth: 3,
-                        tension: 0.3
-                    }
-                    ]
-                }}
-                options={{
-                  responsive: true,
-                  plugins: {
-                    legend: { display: true },
-                
-                    tooltip: {
-                      callbacks: {
-                        label: function (context) {
-                          const seasonIndex = context.dataIndex;
-                          const seasonData = seasonArray[seasonIndex];
-                          const value = context.parsed.y;
-                
-                          // Values already shown
-                          let label = `${context.dataset.label}: ${value}`;
-                
-                          // Add per-game averages ONLY for PTS, AST, REB
-                          if (["PTS", "AST", "REB"].includes(metric)) {
-                            const perGame = getPerGameValue(seasonData, metric);
-                            if (perGame !== null) {
-                              label += ` (Avg: ${perGame} per game)`;
-                            }
-                          }
-                
-                          return label;
-                        }
-                      }
-                    }
-                  },
-                  scales: {
-                    y: {
-                      beginAtZero: false
-                    }
-                  }
-                }}
-                
+                        tension: 0.3,
+                        borderColor: "#DE9151",
+                      },
+                    ],
+                  }}
+                  options={{
+                    responsive: true,
+                    plugins: {
+                      legend: { labels: { color: "#BBB8B2" } },
+                      tooltip: { enabled: true },
+                    },
+                    scales: {
+                      x: { ticks: { color: "#BBB8B2" } },
+                      y: { ticks: { color: "#BBB8B2" } },
+                    },
+                  }}
                 />
-            </DialogContent>
-
-            <DialogActions>
-                <Button onClick={handleCloseModal}>Close</Button>
-            </DialogActions>
+              </DialogContent>
+    
+              <DialogActions>
+                <Button
+                  onClick={handleCloseModal}
+                  sx={{ color: "#DE9151" }}
+                >
+                  Close
+                </Button>
+              </DialogActions>
             </>
-        )}
+          )}
         </Dialog>
-
-    </div>
-  );
+      </div>
+    );
+    
 }

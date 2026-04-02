@@ -45,14 +45,13 @@ export default function FTLog() {
     const q = query(
       collection(db, 'ftsessions'),
       where('uid', '==', specificUID),
-      orderBy('date', 'desc') // Sort by date in descending order
+      orderBy('date', 'desc')
     );
-  
+
     const querySnapshot = await getDocs(q);
     const sessions = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     setFTSessions(sessions);
   };
-  
 
   const handleChangePage = (event, newPage) => setPage(newPage);
   const handleChangeRowsPerPage = (event) => {
@@ -85,48 +84,92 @@ export default function FTLog() {
   }, []);
 
   return (
-    <div className="bg-gray-100 min-h-screen p-4 pt-16 rounded-2xl">
-      <Paper sx={{ width: '100%', overflow: 'hidden' }}>
+    <div className="min-h-screen p-4 pt-20" style={{ backgroundColor: '#2E2E3A' }}>
+      
+      <Paper
+        sx={{
+          width: '100%',
+          overflow: 'hidden',
+          backgroundColor: 'rgba(46,46,58,0.9)',
+          backdropFilter: 'blur(8px)',
+          borderRadius: 3,
+          border: '1px solid rgba(255,255,255,0.08)',
+          color: '#BBB8B2',
+        }}
+      >
         <TableContainer>
           <Table stickyHeader>
             <TableHead>
-              <TableRow>
-                <TableCell align="center">Date</TableCell>
-                <TableCell align="center">FT Made</TableCell>
-                <TableCell align="center">FT Attempted</TableCell>
-                <TableCell align="center">Session Type</TableCell>
-                <TableCell align="center">Actions</TableCell>
+              <TableRow sx={{ backgroundColor: '#1f1f27' }}>
+                {['Date', 'FT Made', 'FT Attempted', 'Session Type', 'Actions'].map((header) => (
+                  <TableCell
+                    key={header}
+                    align="center"
+                    sx={{
+                      backgroundColor: '#1f1f27',
+                      color: '#DE9151',
+                      fontWeight: 'bold',
+                      fontSize: '1rem',
+                    }}
+                  >
+                    {header}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
+
             <TableBody>
               {FTSessions.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((session) => (
-                <TableRow hover key={session.id}>
-                  <TableCell align="center">{session.date}</TableCell>
-                  <TableCell align="center">{session.ftMade}</TableCell>
-                  <TableCell align="center">{session.ftAttempted}</TableCell>
-                  <TableCell align="center">{session.sessionType}</TableCell>
+                <TableRow
+                  hover
+                  key={session.id}
+                  sx={{
+                    backgroundColor: '#2E2E3A',
+                    '&:hover': { backgroundColor: '#3a3a48' },
+                  }}
+                >
+                  <TableCell align="center" sx={{ color: '#BBB8B2' }}>{session.date}</TableCell>
+                  <TableCell align="center" sx={{ color: '#BBB8B2' }}>{session.ftMade}</TableCell>
+                  <TableCell align="center" sx={{ color: '#BBB8B2' }}>{session.ftAttempted}</TableCell>
+                  <TableCell align="center" sx={{ color: '#BBB8B2' }}>{session.sessionType}</TableCell>
+
                   <TableCell align="center">
-                    <Button color="primary" onClick={() => {
-                      setCurrentSession(session);
-                      setEditFTMade(session.ftMade);
-                      setEditFTAttempted(session.ftAttempted);
-                      setEditSessionType(session.sessionType);
-                      setEditModalOpen(true);
-                    }}>
+                    <Button
+                      onClick={() => {
+                        setCurrentSession(session);
+                        setEditFTMade(session.ftMade);
+                        setEditFTAttempted(session.ftAttempted);
+                        setEditSessionType(session.sessionType);
+                        setEditModalOpen(true);
+                      }}
+                      sx={{
+                        color: '#DE9151',
+                        '&:hover': { color: '#BC5D2E' },
+                      }}
+                    >
                       Edit
                     </Button>
-                    <Button color="error" onClick={() => {
-                      setCurrentSession(session);
-                      setDeleteModalOpen(true);
-                    }}>
+
+                    <Button
+                      onClick={() => {
+                        setCurrentSession(session);
+                        setDeleteModalOpen(true);
+                      }}
+                      sx={{
+                        color: '#F34213',
+                        '&:hover': { color: '#BC5D2E' },
+                      }}
+                    >
                       Delete
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
+
           </Table>
         </TableContainer>
+
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
@@ -135,12 +178,28 @@ export default function FTLog() {
           page={page}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
+          sx={{
+            backgroundColor: '#1f1f27',
+            color: '#BBB8B2',
+            '& .MuiTablePagination-selectIcon': { color: '#DE9151' },
+          }}
         />
       </Paper>
 
       {/* Edit Modal */}
-      <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Edit Session</DialogTitle>
+      <Dialog
+        open={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            backgroundColor: '#2E2E3A',
+            color: '#BBB8B2',
+            borderRadius: 3,
+          },
+        }}
+      >
+        <DialogTitle sx={{ color: '#DE9151' }}>Edit Session</DialogTitle>
         <DialogContent>
           <TextField
             label="FT Made"
@@ -149,7 +208,9 @@ export default function FTLog() {
             onChange={(e) => setEditFTMade(e.target.value)}
             fullWidth
             margin="dense"
+            sx={{ input: { color: '#BBB8B2' }, label: { color: '#BBB8B2' } }}
           />
+
           <TextField
             label="FT Attempted"
             type="number"
@@ -157,40 +218,51 @@ export default function FTLog() {
             onChange={(e) => setEditFTAttempted(e.target.value)}
             fullWidth
             margin="dense"
+            sx={{ input: { color: '#BBB8B2' }, label: { color: '#BBB8B2' } }}
           />
+
           <RadioGroup
             value={editSessionType}
             onChange={(e) => setEditSessionType(e.target.value)}
             row
-            style={{ marginTop: '16px' }}
+            sx={{ mt: 2 }}
           >
-            <FormControlLabel value="game" control={<Radio />} label="Game" />
-            <FormControlLabel value="practice" control={<Radio />} label="Practice" />
+            <FormControlLabel value="game" control={<Radio sx={{ color: '#DE9151' }} />} label="Game" />
+            <FormControlLabel value="practice" control={<Radio sx={{ color: '#DE9151' }} />} label="Practice" />
           </RadioGroup>
         </DialogContent>
+
         <DialogActions>
-          <Button onClick={handleEditSubmit} color="primary">
-            Save
+          <Button onClick={handleEditSubmit} sx={{ color: '#DE9151' }}>Save</Button>
+          <Button onClick={() => setEditModalOpen(false)} sx={{ color: '#BBB8B2' }}>Cancel</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Modal */}
+      <Dialog
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            backgroundColor: '#2E2E3A',
+            color: '#BBB8B2',
+            borderRadius: 3,
+          },
+        }}
+      >
+        <DialogTitle sx={{ color: '#F34213' }}>Delete Session</DialogTitle>
+        <DialogContent>Are you sure you want to delete this session?</DialogContent>
+        <DialogActions>
+          <Button onClick={() => handleDelete(currentSession.id)} sx={{ color: '#F34213' }}>
+            Delete
           </Button>
-          <Button onClick={() => setEditModalOpen(false)} color="secondary">
+          <Button onClick={() => setDeleteModalOpen(false)} sx={{ color: '#BBB8B2' }}>
             Cancel
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* Delete Modal */}
-      <Dialog open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete Session</DialogTitle>
-        <DialogContent>Are you sure you want to delete this session?</DialogContent>
-        <DialogActions>
-          <Button onClick={() => handleDelete(currentSession.id)} color="error">
-            Delete
-          </Button>
-          <Button onClick={() => setDeleteModalOpen(false)} color="secondary">
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
     </div>
   );
 }
